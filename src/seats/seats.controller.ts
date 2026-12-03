@@ -11,17 +11,22 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { SeatsService } from './seats.service.js';
 import { CreateSeatDto } from './dto/create-seat.dto.js';
 import { UpdateSeatDto } from './dto/update-seat.dto.js';
 
+@ApiTags('Seats')
 @Controller('seats')
 export class SeatsController {
   constructor(private readonly seatsService: SeatsService) {}
 
   // GET /seats или GET /seats?clubId=...
   @Get()
-  findAll(@Query('clubId', new ParseUUIDPipe({ optional: true })) clubId?: string) {
+  @ApiQuery({ name: 'clubId', required: false, description: 'Id клуба' })
+  findAll(
+    @Query('clubId', new ParseUUIDPipe({ optional: true })) clubId?: string,
+  ) {
     return this.seatsService.findAll(clubId);
   }
 
@@ -31,12 +36,14 @@ export class SeatsController {
   }
 
   @Post()
+  @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))
   create(@Body() dto: CreateSeatDto) {
     return this.seatsService.create(dto);
   }
 
   @Patch(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))
   update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -46,6 +53,7 @@ export class SeatsController {
   }
 
   @Delete(':id')
+  @ApiBearerAuth()
   @UseGuards(AuthGuard('jwt'))
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.seatsService.remove(id);
